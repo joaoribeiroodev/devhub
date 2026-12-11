@@ -24,7 +24,7 @@ máquina.
 - **Catálogo de ferramentas** (seção "Catálogo — instalar novas ferramentas"):
   uma lista curada de linguagens, bancos de dados e ferramentas comuns pra
   quem desenvolve (Node, Python, Go, Rust, Java, Git, Docker, VS Code,
-  Postman, PostgreSQL, MongoDB, etc.), cada uma com status (instalado ou não)
+  Postman, PostgreSQL, MongoDB, MySQL, etc.), cada uma com status (instalado ou não)
   e botão de instalar/remover com um clique — tudo via
   [winget](https://learn.microsoft.com/windows/package-manager/winget), o
   gerenciador de pacotes que já vem com o Windows 10/11. É carregado sob
@@ -55,6 +55,21 @@ Ou seja: a mecânica deveria funcionar, mas essa é a parte que mais vale a
 pena você conferir com atenção na primeira vez que usar — principalmente se
 algum item aparecer com status errado ou a instalação falhar com uma
 mensagem estranha, me avisa com a mensagem exata que aparecer no Histórico.
+
+### v0.3.1 — correção: ficava abrindo janelas de terminal
+
+Todo comando que o app roda por baixo dos panos (scan, instalar, trocar
+versão, winget etc.) é um processo filho disparado pelo Rust. No Windows,
+por padrão, cada um desses processos abre sua própria janelinha de console
+— o app não tinha dito pro Windows pra não fazer isso, daí a enxurrada de
+abas/janelas de terminal brotando a cada ação. Corrigido adicionando a flag
+`CREATE_NO_WINDOW` (documentada pela própria Microsoft pra esse exato caso:
+processo filho invisível disparado por um app gráfico) em todo lugar que o
+app roda um comando. Validado compilando de verdade para o alvo Windows
+(cross-compile com mingw-w64) pra garantir que a chamada da API do Windows
+está correta — mas, assim como o restante que depende do Windows em si, o
+comportamento visual (nenhuma janela aparecendo) só pôde ser confirmado por
+quem testar no Windows de verdade.
 
 Cada detector foi validado rodando o gerenciador de verdade (instalando uma
 versão real e conferindo o parsing contra a saída real do comando), não só

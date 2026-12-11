@@ -98,6 +98,12 @@ const CATALOG: &[(&str, &str, &str, &str)] = &[
         "Bancos de dados",
         "Banco de dados NoSQL orientado a documentos.",
     ),
+    (
+        "Oracle.MySQL",
+        "MySQL",
+        "Bancos de dados",
+        "Banco de dados relacional da Oracle.",
+    ),
 ];
 
 pub fn is_available() -> bool {
