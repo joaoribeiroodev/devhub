@@ -33,6 +33,15 @@ export interface ActionResult {
   output: string;
 }
 
+export interface CatalogItem {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  installed: boolean;
+  version?: string | null;
+}
+
 export const LANGUAGE_LABELS: Record<string, string> = {
   node: "Node.js",
   python: "Python",

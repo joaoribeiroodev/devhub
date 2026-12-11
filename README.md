@@ -21,6 +21,40 @@ máquina.
   fixa a versão só naquele projeto (via `asdf local`, `pyenv local`,
   `rustup override`, `volta pin`, `goenv local` ou um `.nvmrc`, conforme o
   gerenciador), sem tocar no padrão global da máquina.
+- **Catálogo de ferramentas** (seção "Catálogo — instalar novas ferramentas"):
+  uma lista curada de linguagens, bancos de dados e ferramentas comuns pra
+  quem desenvolve (Node, Python, Go, Rust, Java, Git, Docker, VS Code,
+  Postman, PostgreSQL, MongoDB, etc.), cada uma com status (instalado ou não)
+  e botão de instalar/remover com um clique — tudo via
+  [winget](https://learn.microsoft.com/windows/package-manager/winget), o
+  gerenciador de pacotes que já vem com o Windows 10/11. É carregado sob
+  demanda (botão "carregar catálogo"), porque checar cada item chama o
+  winget uma vez por item e isso leva um tempo.
+
+### Sobre o catálogo (winget) — o que foi e o que não foi validado ao vivo
+
+Diferente do resto do app, essa parte **não pôde ser testada rodando o
+winget de verdade** — o ambiente usado pra construir isso é Linux e não tem
+como executar `winget`. O que foi feito pra reduzir o risco:
+
+- Os IDs de pacote de cada item do catálogo foram conferidos contra a
+  documentação/registro público do winget antes de entrar na lista (um ID
+  errado faria o botão "instalar" não fazer nada).
+- A lógica de leitura do status instalado/versão (`winget list --id <id> -e`)
+  usa o código de saída do comando (0 = encontrado) em vez de tentar
+  reconhecer o texto "não encontrado", porque esse texto é traduzido pelo
+  Windows (no seu caso, em português) e quebraria silenciosamente. A versão é
+  lida pela posição da coluna logo depois do próprio ID na tabela de saída —
+  testado com tabelas sintéticas (inclusive uma com cabeçalho em português),
+  mas a tabela real do seu `winget list` nunca foi vista por mim.
+- Instalar/remover chama o winget de forma sequencial (um item por vez) —
+  não arrisquei paralelizar porque não dava pra confirmar se múltiplas
+  instâncias do winget rodando ao mesmo tempo são seguras em toda versão.
+
+Ou seja: a mecânica deveria funcionar, mas essa é a parte que mais vale a
+pena você conferir com atenção na primeira vez que usar — principalmente se
+algum item aparecer com status errado ou a instalação falhar com uma
+mensagem estranha, me avisa com a mensagem exata que aparecer no Histórico.
 
 Cada detector foi validado rodando o gerenciador de verdade (instalando uma
 versão real e conferindo o parsing contra a saída real do comando), não só

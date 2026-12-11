@@ -50,3 +50,17 @@ pub struct ActionResult {
     pub success: bool,
     pub output: String,
 }
+
+/// One entry of the curated install-anything catalog (backed by winget),
+/// with its live installed status merged in.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CatalogItem {
+    /// winget package id, e.g. "OpenJS.NodeJS.LTS" — also used by the UI as
+    /// the stable key for this entry.
+    pub id: String,
+    pub name: String,
+    pub category: String,
+    pub description: String,
+    pub installed: bool,
+    pub version: Option<String>,
+}

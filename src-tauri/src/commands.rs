@@ -1,6 +1,6 @@
-use crate::model::{ActionResult, EnvironmentReport};
+use crate::model::{ActionResult, CatalogItem, EnvironmentReport};
 use crate::shell::CmdOutput;
-use crate::{detectors, packages};
+use crate::{detectors, packages, winget};
 
 fn to_result(out: Option<CmdOutput>) -> ActionResult {
     match out {
@@ -109,4 +109,28 @@ pub fn remove_version(manager: String, language: String, version: String) -> Act
 #[tauri::command]
 pub fn remove_global_package(ecosystem: String, name: String) -> ActionResult {
     to_result(packages::remove_package(&ecosystem, &name))
+}
+
+#[tauri::command]
+pub fn catalog_available() -> bool {
+    winget::is_available()
+}
+
+/// Scans the full install-anything catalog. Sequential winget calls under
+/// the hood (see winget.rs), so this can take a while — the frontend shows
+/// a loading state and this is only triggered on demand, not on every
+/// regular environment scan.
+#[tauri::command]
+pub fn scan_catalog() -> Vec<CatalogItem> {
+    winget::scan_catalog()
+}
+
+#[tauri::command]
+pub fn install_catalog_item(id: String) -> ActionResult {
+    to_result(winget::install(&id))
+}
+
+#[tauri::command]
+pub fn remove_catalog_item(id: String) -> ActionResult {
+    to_result(winget::uninstall(&id))
 }

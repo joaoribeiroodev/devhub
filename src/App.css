@@ -165,6 +165,25 @@ section h2 {
   margin: 4px 0 10px;
 }
 
+.catalog-category {
+  margin-top: 18px;
+}
+
+.catalog-category-title {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin: 0 0 8px;
+}
+
+.catalog-id {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  font-family: monospace;
+  margin: 0 0 10px;
+}
+
 .version-list,
 .package-list {
   list-style: none;
