@@ -41,6 +41,10 @@ export const LANGUAGE_LABELS: Record<string, string> = {
   ruby: "Ruby",
   php: "PHP",
   java: "Java",
+  kotlin: "Kotlin",
+  gradle: "Gradle",
+  maven: "Maven",
+  scala: "Scala",
 };
 
 export const MANAGER_LABELS: Record<string, string> = {
@@ -49,5 +53,18 @@ export const MANAGER_LABELS: Record<string, string> = {
   pyenv: "pyenv",
   rustup: "rustup",
   volta: "Volta",
+  goenv: "goenv",
+  sdkman: "SDKMAN!",
   system: "sem gerenciador",
 };
+
+/// Managers that can pin a version to one project folder only, in addition
+/// to the global/default version.
+export const SUPPORTS_LOCAL_SCOPE = new Set([
+  "asdf",
+  "pyenv",
+  "rustup",
+  "volta",
+  "nvm",
+  "goenv",
+]);

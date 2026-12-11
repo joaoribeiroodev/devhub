@@ -59,6 +59,16 @@ pub fn switch_global(version: &str) -> Option<CmdOutput> {
     install(version)
 }
 
+/// Pins the version for one project only, via `volta pin` — writes into
+/// that project's package.json, so it only works where one already exists.
+pub fn switch_local(version: &str, project_dir: &str) -> Option<CmdOutput> {
+    crate::shell::run_in(
+        "volta",
+        &["pin", &format!("node@{version}")],
+        project_dir,
+    )
+}
+
 /// Volta can only uninstall the tool entirely (not a single pinned version),
 /// so this removes node altogether; the caller should warn the user.
 pub fn remove_all() -> Option<CmdOutput> {

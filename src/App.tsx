@@ -13,6 +13,7 @@ import {
   LANGUAGE_LABELS,
   MANAGER_LABELS,
   RuntimeInfo,
+  SUPPORTS_LOCAL_SCOPE,
 } from "./types";
 
 interface LogEntry {
@@ -26,19 +27,25 @@ let logIdSeq = 0;
 function RuntimeCard({
   runtime,
   busy,
+  projectDir,
   onInstall,
   onSwitch,
+  onSwitchLocal,
   onRemove,
 }: {
   runtime: RuntimeInfo;
   busy: boolean;
+  projectDir: string;
   onInstall: (version: string) => void;
   onSwitch: (version: string) => void;
+  onSwitchLocal: (version: string) => void;
   onRemove: (version: string) => void;
 }) {
   const [newVersion, setNewVersion] = useState("");
   const label = LANGUAGE_LABELS[runtime.language] ?? runtime.language;
   const managerLabel = MANAGER_LABELS[runtime.manager] ?? runtime.manager;
+  const canScopeToProject =
+    projectDir.trim() !== "" && SUPPORTS_LOCAL_SCOPE.has(runtime.manager);
 
   return (
     <div className={`card ${runtime.unmanaged ? "card-unmanaged" : ""}`}>
@@ -72,6 +79,15 @@ function RuntimeCard({
                     title="Tornar a versão padrão (global)"
                   >
                     usar
+                  </button>
+                )}
+                {canScopeToProject && (
+                  <button
+                    disabled={busy}
+                    onClick={() => onSwitchLocal(v.version)}
+                    title={`Usar esta versão só na pasta: ${projectDir}`}
+                  >
+                    usar só aqui
                   </button>
                 )}
                 <button
@@ -158,6 +174,7 @@ function App() {
   const [scanning, setScanning] = useState(true);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [log, setLog] = useState<LogEntry[]>([]);
+  const [projectDir, setProjectDir] = useState("");
 
   const pushLog = useCallback((text: string, ok: boolean) => {
     setLog((prev) => [{ id: logIdSeq++, text, ok }, ...prev].slice(0, 20));
@@ -221,7 +238,21 @@ function App() {
       )}
 
       <section>
-        <h2>Linguagens e versões</h2>
+        <div className="section-header-row">
+          <h2>Linguagens e versões</h2>
+          <input
+            className="project-dir-input"
+            placeholder="Pasta de um projeto (opcional) — ex: C:\projetos\meu-app"
+            value={projectDir}
+            onChange={(e) => setProjectDir(e.target.value)}
+          />
+        </div>
+        {projectDir.trim() !== "" && (
+          <p className="hint">
+            Com uma pasta preenchida, aparece a opção "usar só aqui" — fixa a
+            versão só para esse projeto, sem mexer no padrão global.
+          </p>
+        )}
         {scanning && runtimes.length === 0 ? (
           <p className="hint">Escaneando o sistema…</p>
         ) : (
@@ -233,6 +264,7 @@ function App() {
                   key={key}
                   runtime={r}
                   busy={busyKey === key}
+                  projectDir={projectDir}
                   onInstall={(version) =>
                     runAction(
                       key,
@@ -245,6 +277,14 @@ function App() {
                       key,
                       () => switchVersion(r.manager, r.language, version),
                       `${r.language} agora usa ${version} como padrão.`,
+                    )
+                  }
+                  onSwitchLocal={(version) =>
+                    runAction(
+                      key,
+                      () =>
+                        switchVersion(r.manager, r.language, version, projectDir.trim()),
+                      `${r.language} agora usa ${version} só em ${projectDir}.`,
                     )
                   }
                   onRemove={(version) => {

@@ -58,6 +58,13 @@ pub fn switch_global(toolchain: &str) -> Option<CmdOutput> {
     run("rustup", &["default", toolchain])
 }
 
+/// Pins the toolchain for one project only, via a directory override
+/// (rustup tracks this itself, keyed by the project's path — no file is
+/// written into the project).
+pub fn switch_local(toolchain: &str, project_dir: &str) -> Option<CmdOutput> {
+    crate::shell::run_in("rustup", &["override", "set", toolchain], project_dir)
+}
+
 pub fn remove(toolchain: &str) -> Option<CmdOutput> {
     run("rustup", &["toolchain", "uninstall", toolchain])
 }

@@ -7,21 +7,35 @@ globais existem (`npm -g`, `pipx`/`pip`, `cargo install`). Dá pra instalar,
 trocar a versão padrão e remover — tudo clicando, sem repetir comando em cada
 máquina.
 
-## v1 — o que já faz
+## O que já faz
 
-- Detecta automaticamente: asdf, nvm, pyenv, rustup, volta.
+- Detecta automaticamente: `asdf`, `nvm`, `pyenv`, `rustup`, `volta`, `goenv`
+  (Go) e `sdkman` (Java, Kotlin, Gradle, Maven, Scala).
 - Para linguagens sem nenhum gerenciador (ex: Go instalado direto pelo
   pacote do sistema), mostra como "sem gerenciador" — só leitura.
 - Lista pacotes globais de npm, pipx/pip e cargo, com botão de remover.
 - Instalar nova versão, tornar uma versão o padrão global, remover versão —
   tudo chamando o CLI real por trás (não reinventa os gerenciadores).
+- **Troca de versão por projeto**: preenchendo uma pasta no topo da seção
+  "Linguagens e versões", aparece a opção "usar só aqui" em cada versão —
+  fixa a versão só naquele projeto (via `asdf local`, `pyenv local`,
+  `rustup override`, `volta pin`, `goenv local` ou um `.nvmrc`, conforme o
+  gerenciador), sem tocar no padrão global da máquina.
 
-## v2 — ideias pra depois
+Cada detector foi validado rodando o gerenciador de verdade (instalando uma
+versão real e conferindo o parsing contra a saída real do comando), não só
+contra a documentação — exceto o `sdkman`, cujo instalador não pôde ser
+executado no ambiente usado para construir isso; nesse caso a leitura foi
+validada contra a estrutura de diretórios real e documentada do SDKMAN
+(`~/.sdkman/candidates/<nome>/<versão>/` + symlink `current`), e vale a pena
+conferir com atenção na primeira vez que usar.
 
-- Suporte a `sdkman` (Java/Kotlin/etc) e `goenv`/`g` pra Go.
-- Troca de versão por pasta de projeto (hoje só mexe no padrão global).
+## v3 — ideias pra depois
+
+- Pin local de versão também pro `sdkman` (via `.sdkmanrc`).
 - Templates de ambiente ("novo projeto Next.js + Postgres").
 - Export/import de um "perfil de ambiente" pra replicar num PC novo.
+- Seletor de pasta nativo (hoje a pasta do projeto é colada como texto).
 
 ## Rodando no seu PC
 
@@ -55,8 +69,9 @@ O executável/instalador fica em `src-tauri/target/release/` (e em
 ```
 src/                     frontend React (dashboard, chamadas ao backend)
 src-tauri/src/
-  detectors/             um módulo por gerenciador (asdf, nvm, pyenv, rustup, volta)
-                         + fallback.rs para binários sem gerenciador nenhum
+  detectors/             um módulo por gerenciador (asdf, nvm, pyenv, rustup,
+                         volta, goenv, sdkman) + fallback.rs para binários
+                         sem gerenciador nenhum
   packages.rs            pacotes globais (npm/pipx/pip/cargo)
   commands.rs            comandos expostos ao frontend (scan/install/switch/remove)
   model.rs                tipos compartilhados (serializados pro frontend)

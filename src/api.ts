@@ -17,8 +17,14 @@ export function switchVersion(
   manager: string,
   language: string,
   version: string,
+  projectDir?: string,
 ): Promise<ActionResult> {
-  return invoke("switch_version", { manager, language, version });
+  return invoke("switch_version", {
+    manager,
+    language,
+    version,
+    projectDir: projectDir || null,
+  });
 }
 
 export function removeVersion(

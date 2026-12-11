@@ -59,6 +59,12 @@ pub fn switch_global(version: &str) -> Option<CmdOutput> {
     run("pyenv", &["global", version])
 }
 
+/// Pins the version for one project only, via that project's
+/// `.python-version` file.
+pub fn switch_local(version: &str, project_dir: &str) -> Option<CmdOutput> {
+    crate::shell::run_in("pyenv", &["local", version], project_dir)
+}
+
 pub fn remove(version: &str) -> Option<CmdOutput> {
     run("pyenv", &["uninstall", "-f", version])
 }

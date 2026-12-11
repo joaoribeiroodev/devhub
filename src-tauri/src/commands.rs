@@ -33,6 +33,8 @@ pub fn install_version(manager: String, language: String, version: String) -> Ac
         "rustup" => detectors::rustup::install(&version),
         "volta" => detectors::volta::install(&version),
         "nvm" => detectors::nvm::install(&version),
+        "goenv" => detectors::goenv::install(&version),
+        "sdkman" => detectors::sdkman::install(&language, &version),
         other => {
             return ActionResult {
                 success: false,
@@ -44,15 +46,37 @@ pub fn install_version(manager: String, language: String, version: String) -> Ac
 }
 
 #[tauri::command]
-pub fn switch_version(manager: String, language: String, version: String) -> ActionResult {
-    // v1 only supports switching the global/default version.
-    let out = match manager.as_str() {
-        "asdf" => detectors::asdf::switch_global(&language, &version),
-        "pyenv" => detectors::pyenv::switch_global(&version),
-        "rustup" => detectors::rustup::switch_global(&version),
-        "volta" => detectors::volta::switch_global(&version),
-        "nvm" => detectors::nvm::switch_global(&version),
-        other => {
+pub fn switch_version(
+    manager: String,
+    language: String,
+    version: String,
+    project_dir: Option<String>,
+) -> ActionResult {
+    let out = match (manager.as_str(), project_dir.as_deref()) {
+        // Global/default switch (no project folder given).
+        ("asdf", None) => detectors::asdf::switch_global(&language, &version),
+        ("pyenv", None) => detectors::pyenv::switch_global(&version),
+        ("rustup", None) => detectors::rustup::switch_global(&version),
+        ("volta", None) => detectors::volta::switch_global(&version),
+        ("nvm", None) => detectors::nvm::switch_global(&version),
+        ("goenv", None) => detectors::goenv::switch_global(&version),
+        ("sdkman", None) => detectors::sdkman::switch_global(&language, &version),
+
+        // Per-project ("local") switch, scoped to project_dir.
+        ("asdf", Some(dir)) => detectors::asdf::switch_local(&language, &version, dir),
+        ("pyenv", Some(dir)) => detectors::pyenv::switch_local(&version, dir),
+        ("rustup", Some(dir)) => detectors::rustup::switch_local(&version, dir),
+        ("volta", Some(dir)) => detectors::volta::switch_local(&version, dir),
+        ("nvm", Some(dir)) => detectors::nvm::switch_local(&version, dir),
+        ("goenv", Some(dir)) => detectors::goenv::switch_local(&version, dir),
+        ("sdkman", Some(_)) => {
+            return ActionResult {
+                success: false,
+                output: "sdkman ainda não suporta versão por projeto aqui (use a versão global por enquanto).".to_string(),
+            }
+        }
+
+        (other, _) => {
             return ActionResult {
                 success: false,
                 output: format!("Gerenciador desconhecido: {other}"),
@@ -70,6 +94,8 @@ pub fn remove_version(manager: String, language: String, version: String) -> Act
         "rustup" => detectors::rustup::remove(&version),
         "volta" => detectors::volta::remove_all(),
         "nvm" => detectors::nvm::remove(&version),
+        "goenv" => detectors::goenv::remove(&version),
+        "sdkman" => detectors::sdkman::remove(&language, &version),
         other => {
             return ActionResult {
                 success: false,

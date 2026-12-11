@@ -75,3 +75,22 @@ pub fn switch_global(version: &str) -> Option<CmdOutput> {
 pub fn remove(version: &str) -> Option<CmdOutput> {
     nvm(&format!("uninstall {version}"))
 }
+
+/// nvm has no built-in "local" command; the convention it and most editors/
+/// CI setups understand is a `.nvmrc` file with the version in the project
+/// root, which `nvm use` (or an nvm shell hook) then picks up automatically.
+pub fn switch_local(version: &str, project_dir: &str) -> Option<CmdOutput> {
+    let path = std::path::Path::new(project_dir).join(".nvmrc");
+    match std::fs::write(&path, format!("{version}\n")) {
+        Ok(()) => Some(CmdOutput {
+            success: true,
+            stdout: format!("Escrito {} com a versão {version}.", path.display()),
+            stderr: String::new(),
+        }),
+        Err(e) => Some(CmdOutput {
+            success: false,
+            stdout: String::new(),
+            stderr: format!("Não foi possível escrever {}: {e}", path.display()),
+        }),
+    }
+}

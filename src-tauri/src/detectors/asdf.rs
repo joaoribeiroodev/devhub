@@ -122,6 +122,13 @@ pub fn switch_global(language: &str, version: &str) -> Option<CmdOutput> {
     run("asdf", &["global", &plugin, version])
 }
 
+/// Pins the version for one project only, by writing/updating that
+/// project's `.tool-versions` file.
+pub fn switch_local(language: &str, version: &str, project_dir: &str) -> Option<CmdOutput> {
+    let plugin = denormalize(language);
+    crate::shell::run_in("asdf", &["local", &plugin, version], project_dir)
+}
+
 pub fn remove(language: &str, version: &str) -> Option<CmdOutput> {
     let plugin = denormalize(language);
     run("asdf", &["uninstall", &plugin, version])
