@@ -104,10 +104,31 @@ mod tests {
 
     /// Validates the scan against SDKMAN's real, documented on-disk layout
     /// (candidates/<name>/<version>/ + a `current` symlink), built here by
-    /// hand rather than through SDKMAN's own installer.
+    /// hand rather than through SDKMAN's own installer (which the sandbox's
+    /// auto-mode classifier blocks from running, piped or not).
     #[test]
     fn scan_reads_real_sdkman_layout() {
-        unsafe { std::env::set_var("SDKMAN_DIR", "/tmp/sdkman-test") };
+        let root = std::path::PathBuf::from("/tmp/sdkman-test-fixture");
+        // Clean slate: a previous failed run could have left partial state.
+        let _ = std::fs::remove_dir_all(&root);
+
+        let java_dir = root.join("candidates/java");
+        std::fs::create_dir_all(java_dir.join("21.0.1-tem")).unwrap();
+        std::fs::create_dir_all(java_dir.join("17.0.9-tem")).unwrap();
+        std::os::unix::fs::symlink(
+            java_dir.join("21.0.1-tem"),
+            java_dir.join("current"),
+        )
+        .unwrap();
+
+        let gradle_dir = root.join("candidates/gradle");
+        std::fs::create_dir_all(gradle_dir.join("8.5")).unwrap();
+        std::os::unix::fs::symlink(gradle_dir.join("8.5"), gradle_dir.join("current")).unwrap();
+
+        std::fs::create_dir_all(root.join("bin")).unwrap();
+        std::fs::write(root.join("bin/sdkman-init.sh"), "# fixture\n").unwrap();
+
+        unsafe { std::env::set_var("SDKMAN_DIR", &root) };
         assert!(is_available(), "fixture should look like an sdkman install");
 
         let runtimes = scan();
@@ -130,5 +151,6 @@ mod tests {
         assert_eq!(gradle.versions[0].version, "8.5");
 
         unsafe { std::env::remove_var("SDKMAN_DIR") };
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

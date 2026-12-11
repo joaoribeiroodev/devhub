@@ -76,6 +76,10 @@ pub fn run_login_shell_in(command: &str, cwd: &str) -> Option<CmdOutput> {
 }
 
 /// Cheap check for whether a binary exists on PATH, without actually running it.
+/// Unix has `which`; Windows doesn't ship it by default, but it has an
+/// equivalent built-in: `where` (a real executable at System32\where.exe,
+/// not just a shell builtin, so `Command::new` can spawn it directly).
 pub fn which(bin: &str) -> bool {
-    run("which", &[bin]).map(|o| o.success).unwrap_or(false)
+    let finder = if cfg!(windows) { "where" } else { "which" };
+    run(finder, &[bin]).map(|o| o.success).unwrap_or(false)
 }

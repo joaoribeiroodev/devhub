@@ -2,14 +2,17 @@ use crate::model::{RuntimeInfo, VersionEntry};
 use crate::shell::{run, which};
 
 /// Languages we know how to at least detect a single system install of,
-/// when no version manager is claiming them. (binary, version flag, display id)
-const CANDIDATES: &[(&str, &str, &[&str])] = &[
-    ("node", "node", &["--version"]),
-    ("python", "python3", &["--version"]),
-    ("go", "go", &["version"]),
-    ("ruby", "ruby", &["--version"]),
-    ("php", "php", &["--version"]),
-    ("java", "java", &["--version"]),
+/// when no version manager is claiming them. (display id, candidate binary
+/// names to try in order, version flag). More than one binary name matters
+/// mainly for Python: the official Windows installer only puts `python.exe`
+/// on PATH, not `python3`, while most Unix distros ship `python3`.
+const CANDIDATES: &[(&str, &[&str], &[&str])] = &[
+    ("node", &["node"], &["--version"]),
+    ("python", &["python3", "python"], &["--version"]),
+    ("go", &["go"], &["version"]),
+    ("ruby", &["ruby"], &["--version"]),
+    ("php", &["php"], &["--version"]),
+    ("java", &["java"], &["--version"]),
 ];
 
 /// Scans for a bare system install of each language not already claimed by
@@ -17,13 +20,14 @@ const CANDIDATES: &[(&str, &str, &[&str])] = &[
 /// scattered outside any manager).
 pub fn scan(claimed_languages: &[String]) -> Vec<RuntimeInfo> {
     let mut result = vec![];
-    for (lang, bin, flag) in CANDIDATES {
+    for (lang, bin_candidates, flag) in CANDIDATES {
         if claimed_languages.iter().any(|c| c == lang) {
             continue;
         }
-        if !which(bin) {
-            continue;
-        }
+        let bin = match bin_candidates.iter().find(|b| which(b)) {
+            Some(b) => *b,
+            None => continue,
+        };
         if let Some(out) = run(bin, flag) {
             let raw = if out.stdout.trim().is_empty() {
                 out.stderr.trim()

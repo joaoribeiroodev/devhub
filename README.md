@@ -30,6 +30,20 @@ validada contra a estrutura de diretórios real e documentada do SDKMAN
 (`~/.sdkman/candidates/<nome>/<versão>/` + symlink `current`), e vale a pena
 conferir com atenção na primeira vez que usar.
 
+### v0.2.1 — correção: nada aparecia no Windows
+
+A v0.2.0 foi construída e testada no sandbox Linux usado pra gerar o build,
+mas a checagem "esse programa existe no PATH?" usada por todo detector
+(inclusive a leitura de sistema sem gerenciador, tipo Node/Python/Go
+instalados direto) chamava o comando `which`, que não existe por padrão no
+Windows — então **todo** detector dava "não encontrado", mesmo com
+ferramentas de verdade instaladas, e a tela ficava vazia. Corrigido pra usar
+`where` no Windows. De brinde, o `nvm` ganhou suporte nativo ao
+[nvm-windows](https://github.com/coreybutler/nvm-windows) (que é um `.exe`
+de verdade, com comandos próprios — bem diferente do `nvm` do Unix, que é
+função de shell), e a detecção de Python no sistema agora tenta `python`
+além de `python3` (o instalador oficial do Windows só registra `python`).
+
 ## v3 — ideias pra depois
 
 - Pin local de versão também pro `sdkman` (via `.sdkmanrc`).
